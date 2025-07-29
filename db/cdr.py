@@ -1,0 +1,17 @@
+from mongoengine import Document, StringField, DateTimeField, IntField, DictField
+
+
+class CdrData(Document):
+    # 原始完整话单
+    content = DictField()
+    # 结构化字段
+    caller = StringField()
+    callee = StringField()
+    status = StringField()
+    start_time = DateTimeField()
+    end_time = DateTimeField()
+    duration = IntField()  # 单位：秒
+    recording = StringField()  # 录音文件路径
+    province = StringField()  # 省
+    city = StringField()  # 市
+    phone_type = StringField()  # 运营商
