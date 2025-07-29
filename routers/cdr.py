@@ -50,6 +50,8 @@ def extract_cdr_info(cdr_json):
     caller = vars.get("sip_from_user", "")
     callee = vars.get("sip_to_user", "") or vars.get("destination_number", "")
     status = vars.get("hangup_cause", "")
+    if status == "NORMAL_CLEARING":
+        status = "已接通"
     start_time = vars.get("start_stamp", "")
     end_time = vars.get("end_stamp", "")
     duration = int(vars.get("duration", ""))
@@ -57,6 +59,10 @@ def extract_cdr_info(cdr_json):
     province = phone_msg.get("province", "")
     city = phone_msg.get("city", "")
     phone_type = phone_msg.get("phone_type", "")
+    if province and city:
+        location = f"{province}-{city}"
+    else:
+        location = ""
 
     # 提取录音文件名
     recording_filename = None
@@ -66,9 +72,8 @@ def extract_cdr_info(cdr_json):
             if len(parts) >= 4:
                 recording_filename = f"{caller}." + parts[-1] + ".wav"  # 假设你录音是保存为 .wav
 
-    # 假设录音文件统一保存在 /usr/local/freeswitch/recordings
-    recording_path = f"/usr/local/freeswitch/recordings/{recording_filename}" if recording_filename else None
-
+    # 录音文件上传到oss路径
+    recording_path = f"recordings/{recording_filename}" if recording_filename else None
     return {
         "caller": caller,
         "callee": callee,
@@ -79,7 +84,8 @@ def extract_cdr_info(cdr_json):
         "recording": recording_path,
         "province": province,
         "city": city,
-        "phone_type": phone_type
+        "phone_type": phone_type,
+        "location": location
     }
 
 
@@ -101,7 +107,8 @@ def save_cdr_to_mongo(cdr_json):
         recording=data["recording"],
         province=data["province"],
         city=data["city"],
-        phone_type=data["phone_type"]
+        phone_type=data["phone_type"],
+        location=data['location']
     )
     record.save()
 

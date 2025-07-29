@@ -14,4 +14,5 @@ class CdrData(Document):
     recording = StringField()  # 录音文件路径
     province = StringField()  # 省
     city = StringField()  # 市
+    location = StringField()  # 省-市
     phone_type = StringField()  # 运营商
