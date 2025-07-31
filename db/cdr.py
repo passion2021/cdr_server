@@ -17,3 +17,4 @@ class CdrData(Document):
     location = StringField()  # 省-市
     phone_type = StringField()  # 运营商
     complaint_type = StringField()  # 投诉类型
+    call_direction = StringField()  # 呼叫方向

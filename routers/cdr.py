@@ -66,7 +66,7 @@ def extract_cdr_info(cdr_json):
     city = phone_msg.get("city", "")
     phone_type = phone_msg.get("phone_type", "")
     complaint_type = vars.get("complaint_type", "")
-
+    call_direction = vars.get("direction", "")
     if province and city:
         location = f"{province}-{city}"
     else:
@@ -94,7 +94,8 @@ def extract_cdr_info(cdr_json):
         "city": city,
         "phone_type": phone_type,
         "location": location,
-        "complaint_type": complaint_type
+        "complaint_type": complaint_type,
+        "call_direction": call_direction
     }
 
 
@@ -118,7 +119,8 @@ def save_cdr_to_mongo(cdr_json):
         city=data["city"],
         phone_type=data["phone_type"],
         location=data['location'],
-        complaint_type=data['complaint_type']
+        complaint_type=data['complaint_type'],
+        call_direction=data['call_direction']
     )
     record.save()
 
