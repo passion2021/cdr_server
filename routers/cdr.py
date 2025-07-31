@@ -21,14 +21,19 @@ def get_phone_location(phone_number: str) -> dict:
         phone_number (str): 手机号码（如 '13807231249'）
 
     返回:
-        dict: 包含 province, city, zip_code, area_code, phone_type 等信息的字典。
-              如果号码长度不合法，则返回空字典。
+        dict: 包含 province, city, phone_type 等信息的字典。
+              如果号码长度不合法或发生异常，则返回空字典。
     """
     if not (7 <= len(phone_number) <= 11):
         return {'province': '', 'city': '', 'phone_type': ''}
 
-    p = Phone()
-    return p.find(phone_number)
+    try:
+        p = Phone()
+        return p.find(phone_number)
+    except Exception as e:
+        # 可以选择打印或记录异常信息
+        logger.error(f"查询号码归属地出错: {e}")
+        return {'province': '', 'city': '', 'phone_type': ''}
 
 
 def recursively_decode_values(obj):
@@ -46,12 +51,13 @@ def recursively_decode_values(obj):
 def extract_cdr_info(cdr_json):
     vars = cdr_json["cdr"]["variables"]
     app_log = cdr_json["cdr"].get("app_log", {}).get("application", [])
-
     caller = vars.get("sip_from_user", "")
     callee = vars.get("sip_to_user", "") or vars.get("destination_number", "")
     status = vars.get("hangup_cause", "")
     if status == "NORMAL_CLEARING":
         status = "已接通"
+    else:
+        status = "未接通"
     start_time = vars.get("start_stamp", "")
     end_time = vars.get("end_stamp", "")
     duration = int(vars.get("duration", ""))
@@ -59,6 +65,8 @@ def extract_cdr_info(cdr_json):
     province = phone_msg.get("province", "")
     city = phone_msg.get("city", "")
     phone_type = phone_msg.get("phone_type", "")
+    complaint_type = vars.get("complaint_type", "")
+
     if province and city:
         location = f"{province}-{city}"
     else:
@@ -85,7 +93,8 @@ def extract_cdr_info(cdr_json):
         "province": province,
         "city": city,
         "phone_type": phone_type,
-        "location": location
+        "location": location,
+        "complaint_type": complaint_type
     }
 
 
@@ -108,7 +117,8 @@ def save_cdr_to_mongo(cdr_json):
         province=data["province"],
         city=data["city"],
         phone_type=data["phone_type"],
-        location=data['location']
+        location=data['location'],
+        complaint_type=data['complaint_type']
     )
     record.save()
 
