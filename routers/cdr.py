@@ -71,6 +71,9 @@ def extract_cdr_info(cdr_json):
         location = f"{province}-{city}"
     else:
         location = ""
+    express_company = vars.get("lr_express_company", "")
+    order_number = vars.get("lr_order_number", "")
+
 
     # 提取录音文件名
     recording_filename = None
@@ -95,7 +98,9 @@ def extract_cdr_info(cdr_json):
         "phone_type": phone_type,
         "location": location,
         "complaint_type": complaint_type,
-        "call_direction": call_direction
+        "call_direction": call_direction,
+        "express_company": express_company,
+        "order_number": order_number
     }
 
 
@@ -120,7 +125,9 @@ def save_cdr_to_mongo(cdr_json):
         phone_type=data["phone_type"],
         location=data['location'],
         complaint_type=data['complaint_type'],
-        call_direction=data['call_direction']
+        call_direction=data['call_direction'],
+        express_company=data['express_company'],
+        order_number=data['order_number']
     )
     record.save()
 

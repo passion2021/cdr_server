@@ -18,3 +18,5 @@ class CdrData(Document):
     phone_type = StringField()  # 运营商
     complaint_type = StringField()  # 投诉类型
     call_direction = StringField()  # 呼叫方向
+    express_company = StringField()  # 快递公司
+    order_number = StringField()  # 快递单号
