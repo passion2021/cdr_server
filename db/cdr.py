@@ -20,3 +20,4 @@ class CdrData(Document):
     call_direction = StringField()  # 呼叫方向
     express_company = StringField()  # 快递公司
     order_number = StringField()  # 快递单号
+    cus_hangup_cause_reason = StringField()  # 自定义挂断原因

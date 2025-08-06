@@ -54,6 +54,7 @@ def extract_cdr_info(cdr_json):
     caller = vars.get("sip_from_user", "")
     callee = vars.get("sip_to_user", "") or vars.get("destination_number", "")
     status = vars.get("hangup_cause", "")
+    cus_hangup_cause_reason = '正常结束'
     if status == "NORMAL_CLEARING":
         status = "已接通"
     else:
@@ -73,7 +74,6 @@ def extract_cdr_info(cdr_json):
         location = ""
     express_company = vars.get("lr_express_company", "")
     order_number = vars.get("lr_order_number", "")
-
 
     # 提取录音文件名
     recording_filename = None
@@ -100,7 +100,8 @@ def extract_cdr_info(cdr_json):
         "complaint_type": complaint_type,
         "call_direction": call_direction,
         "express_company": express_company,
-        "order_number": order_number
+        "order_number": order_number,
+        "cus_hangup_cause_reason": cus_hangup_cause_reason,
     }
 
 
@@ -127,7 +128,8 @@ def save_cdr_to_mongo(cdr_json):
         complaint_type=data['complaint_type'],
         call_direction=data['call_direction'],
         express_company=data['express_company'],
-        order_number=data['order_number']
+        order_number=data['order_number'],
+        cus_hangup_cause_reason=data['cus_hangup_cause_reason']
     )
     record.save()
 
@@ -139,6 +141,7 @@ async def receive_cdr(request: Request):
     raw_cdr = form_data.get("cdr")
 
     if not raw_cdr:
+        logger.error("没有找到 cdr 字段")
         return {"status": "error", "message": "没有找到 cdr 字段"}
 
     parsed_dict = xmltodict.parse(raw_cdr)
