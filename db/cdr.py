@@ -1,4 +1,4 @@
-from mongoengine import Document, StringField, DateTimeField, IntField, DictField
+from mongoengine import Document, StringField, DateTimeField, IntField, DictField, ListField
 
 
 class CdrData(Document):
@@ -21,3 +21,4 @@ class CdrData(Document):
     express_company = StringField()  # 快递公司
     order_number = StringField()  # 快递单号
     cus_hangup_cause_reason = StringField()  # 自定义挂断原因
+    point_ids = ListField()  # 该话单可见用户

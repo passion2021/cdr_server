@@ -74,6 +74,7 @@ def extract_cdr_info(cdr_json):
         location = ""
     express_company = vars.get("lr_express_company", "")
     order_number = vars.get("lr_order_number", "")
+    point_ids = json.loads(vars.get("lr_point_ids", ""))
 
     # 提取录音文件名
     recording_filename = None
@@ -102,6 +103,7 @@ def extract_cdr_info(cdr_json):
         "express_company": express_company,
         "order_number": order_number,
         "cus_hangup_cause_reason": cus_hangup_cause_reason,
+        "point_ids": point_ids,
     }
 
 
@@ -129,7 +131,8 @@ def save_cdr_to_mongo(cdr_json):
         call_direction=data['call_direction'],
         express_company=data['express_company'],
         order_number=data['order_number'],
-        cus_hangup_cause_reason=data['cus_hangup_cause_reason']
+        cus_hangup_cause_reason=data['cus_hangup_cause_reason'],
+        point_ids=data['point_ids'],
     )
     record.save()
 
